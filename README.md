@@ -50,7 +50,7 @@ pio run -e m5stack-fire -t upload    # falls du einen Fire benutzt
 | Einstellung | Wert | Warum |
 |---|---|---|
 | `board` | `m5stack-core-esp32` | Core Basic / Gray, ESP32, 320x240 |
-| `board_build.partitions` | `huge_app.csv` | WiFi + SD + RFID passen nicht in die 1,25 MB der Standardtabelle |
+| `board_build.partitions` | `min_spiffs.csv` | Zwei Programmplätze zu 1,875 MB für das Firmware-Update aus dem Internet |
 | `ArduinoJson` | `^6.21.5` | Version 7 wäre API-inkompatibel |
 | `MFRC522_I2C` | Git-Repo kkloesener | I2C-Treiber für RFID2/WS1850S |
 
@@ -150,8 +150,8 @@ Sonderfunktionen ein.
 Statusleiste, animiertes Logo und darunter **alle Kommandos als Kacheln**:
 
 ```
-RESET   REBOOT   MENU    POWER   CPU
-JOY     RFID     SD      STATUS  SETUP
+RESET   REBOOT  MENU    POWER   CPU     KERNAL
+CONFIG  JOY     RFID    SD      STATUS  SETUP
 ```
 
 | Kachel | Wirkung |
@@ -161,6 +161,8 @@ JOY     RFID     SD      STATUS  SETUP
 | `MENU` | Ultimate-Menü öffnen/schließen (`machine:menu_button`) |
 | `POWER` | c64u ausschalten – **immer** mit Sicherheitsabfrage: innerhalb der *PowerOff Zeit* (Werk: 0,7 s) ein zweites Mal **B** drücken |
 | `CPU` | CPU-Geschwindigkeit lesen und setzen |
+| `KERNAL` | Kernal-ROM wählen (`C64 and Cartridge Settings/Kernal ROM`), dauerhaft + Neustart |
+| `CONFIG` | Konfiguration als `.cfg` per FTP speichern/laden, dauerhaft + Neustart |
 | `JOY` | Joystickports im c64u tauschen – Config *U64 Specific Settings → Joystick Swapper*, `B` schaltet zwischen *Normal* und *Swapped* um |
 | `RFID` | Karte auflegen → Pfad lesen → Programm starten |
 | `SD` | Datei auf SD wählen und direkt starten (ohne Karte) |
@@ -193,6 +195,8 @@ Lade-IC gelesen (`kBattPollMs`); auf der Status-Seite steht er als Zahl.
 | **NFC-Dump** | Aktion: Karte auflegen → kompletten Inhalt auf die SD sichern |
 | **NFC-Restore** | Aktion: Dump auswählen → Karte auflegen → zurückschreiben |
 | **WLAN** | Aktion: Untermenü der WLAN-Einrichtung (siehe Abschnitt *WLAN einrichten*) |
+| **Firmware-Update** | Aktion: im Internet nach neuer Firmware suchen und aufspielen |
+| Update-Suche | On / Off – einmal am Tag im Hintergrund nachsehen und melden |
 | Taste B lang | Off / Reset / Reboot / Menu / PowerOff |
 | Taste C lang | Off / Reset / Reboot / Menu / PowerOff |
 | B lang + C | Off / Reset / Reboot / Menu / PowerOff |
@@ -216,6 +220,17 @@ Lade-IC gelesen (`kBattPollMs`); auf der Status-Seite steht er als Zahl.
 Alles wird im Flash (NVS) gespeichert und beim Start wieder geladen.
 
 ---
+
+### Kernal, Konfiguration und Firmware-Update (seit v1.7.0)
+
+- **KERNAL**: Kernal-ROM des c64u wählen – dauerhaft gespeichert, danach Neustart.
+  Karte `CMD:KERNAL=<Datei>`.
+- **CONFIG**: ganze Einstellung als `.cfg` (Format des c64u) speichern oder laden,
+  über den FTP-Dienst des c64u. Standardordner `/Flash/config`, Network/Ethernet/WiFi
+  bleiben immer außen vor. Karte `CMD:CFG=<Datei>`.
+- **SETUP → Firmware-Update**: holt signierte Firmware von 1mhz.de, einmal am Tag wird
+  im Hintergrund nachgesehen (*Update-Suche*). Einmalig muss 1.7.0 per Webflash/USB
+  aufgespielt werden (neue Speicheraufteilung).
 
 ## 4. RFID: Pfad auf die Karte schreiben und lesen
 
